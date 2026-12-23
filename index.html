@@ -189,6 +189,11 @@ html,body{position:fixed;inset:0;width:100vw;height:100dvh;overflow:hidden;margi
  #menu button:hover:not(:disabled)::before{background-color:#ffe3f0;box-shadow:0 0 14px var(--rosa),inset 0 0 8px #ff4da699}}
 #menu button:disabled{opacity:1;color:#4d464a;filter:brightness(.55) saturate(.4);cursor:default}
 @media(prefers-reduced-motion:reduce){#menu h1{animation:none}#menu button{transition:none}}
+/* recarregar (touch) e combinar */
+#bts .rec{right:calc(228px + env(safe-area-inset-right));bottom:40px;width:64px;height:64px;font-size:9px;border-color:#4df3ff}
+.touch #bts .rec{right:calc(156px + env(safe-area-inset-right));bottom:calc(72px + env(safe-area-inset-bottom));width:48px;height:48px;font-size:8px;letter-spacing:-.4px}
+#bts .rec:disabled{border-color:#666}
+#inv .slot.comb{outline:2px dashed #4df3ff;outline-offset:-2px}#inv .acoes #b2.on{background:#4df3ff}
 </style>
 </head>
 <body>
@@ -781,7 +786,25 @@ function iniciaCena(){
 }
 
 function recarrega(){if(recarga)return;if(sel==2&&tambor<capT()&&balas||sel==3&&arma&&pente<4&&res){recArma=sel;recarga=recTot=sel==2?1.8:tRec*(Q[1].ok?.5:1);clique();setTimeout(clique,250)}}
+function municia(w){
+ const n=w==2?Math.min(capT()-tambor,balas):Math.min(4-pente,res);
+ if(w==2){tambor+=n;balas-=n}else{pente+=n;res-=n}
+ return n;
+}
+let combina=null;
+const MUNICAO={rev:'bala',choque:'carga'};
+function combinaItens(a,b){
+ if(a=='kit'&&b=='kit'){if(kits<2)return'Precisa de 2 bandagens.';kits-=2;med++;som(700,.1);return'Curativo pronto.'}
+ const arm=MUNICAO[a]?a:b,mun=arm==a?b:a;
+ if(!MUNICAO[arm]||MUNICAO[arm]!=mun)return a==b?'Combinação cancelada.':'Esses itens não combinam.';
+ const w=arm=='rev'?2:3;
+ if(w==2?tambor>=capT():pente>=4)return'Já está cheia!';
+ if(!municia(w))return'Sem munição na mochila.';
+ if(recArma==w)recarga=0;
+ clique();setTimeout(clique,250);return'Arma recarregada!';
+}
 function inventario(){
+ combina=null;
  if(estado=='inv'){joga();return}
  estado='inv';for(const k in teclas)teclas[k]=false;solta();desenhaInv();mostra('inv');
 }
@@ -812,11 +835,16 @@ function itensInv(){
 function desenhaInv(msg){
  if(aba==1)return desenhaArquivos();
  const L=itensInv(),el=$('inv');escolhido=Math.max(0,Math.min(escolhido,L.length-1));const it=L[escolhido]||{n:'Mochila vazia',d:'Só areia e arrependimento.'};
- el.innerHTML='<div class="jan"><div class="abas"></div><div class="col"><div><div class="grade"></div><p>COMBINE: bandagem + bandagem → curativo</p></div><div class="lado"><div id="grande"></div><h3>'+it.n+'</h3><p id="desc">'+(msg||(aba==1?'Nota rasgada: “O motor precisa de gasolina, bateria e hélice. O Jetski odeia choque.”':it.d))+'</p><canvas id="ecgi" width="200" height="50"></canvas><p>STAMINA</p><div class="b"><div style="height:100%;width:'+stamina/staMax()*100+'%;background:#e0c040"></div></div><p style="color:#8fbf6a">LANTERNA '+'█'.repeat(Math.ceil(pilha/10))+'</p><p id="mun">'+tambor+'/'+balas+'</p></div></div><div class="acoes"></div><p class="kb">[E] USAR · [Q] COMBINAR · [TAB] FECHAR</p></div>';
- ['ITEMS','FILES','MAP','MOCHILA'].forEach((n,i)=>{const b=document.createElement(i<3?'button':'b');b.textContent=n;if(i<3)b.onclick=()=>{if(i==2&&temMapa)return abreMapa();aba=i;desenhaInv(i==2?'Você ainda não achou o mapa.':'')};el.querySelector('.abas').append(b)});
- for(let i=0;i<Math.max(12,Math.ceil(L.length/4)*4);i++){const d=document.createElement('button');d.className='slot'+(i==escolhido?' sel':'');if(L[i]){d.append(icone(L[i].ic));const q=L[i].n.match(/ x(\d+)$/);if(q){const u=document.createElement('em');u.textContent='x'+q[1];d.append(u)}d.title=L[i].n;d.onmouseenter=()=>$('desc').textContent=L[i].n+': '+L[i].d;d.onclick=()=>{escolhido=i;aba=0;desenhaInv()}}el.querySelector('.grade').append(d)}
+ el.innerHTML='<div class="jan"><div class="abas"></div><div class="col"><div><div class="grade"></div><p>COMBINE: arma + munição · bandagem + bandagem → curativo</p></div><div class="lado"><div id="grande"></div><h3>'+it.n+'</h3><p id="desc">'+(msg||(aba==1?'Nota rasgada: “O motor precisa de gasolina, bateria e hélice. O Jetski odeia choque.”':it.d))+'</p><canvas id="ecgi" width="200" height="50"></canvas><p>STAMINA</p><div class="b"><div style="height:100%;width:'+stamina/staMax()*100+'%;background:#e0c040"></div></div><p style="color:#8fbf6a">LANTERNA '+'█'.repeat(Math.ceil(pilha/10))+'</p><p id="mun">'+tambor+'/'+balas+'</p></div></div><div class="acoes"></div><p class="kb">[E] USAR · [Q] COMBINAR · [TAB] FECHAR</p></div>';
+ ['ITEMS','FILES','MAP','MOCHILA'].forEach((n,i)=>{const b=document.createElement(i<3?'button':'b');b.textContent=n;if(i<3)b.onclick=()=>{combina=null;if(i==2&&temMapa)return abreMapa();aba=i;desenhaInv(i==2?'Você ainda não achou o mapa.':'')};el.querySelector('.abas').append(b)});
+ for(let i=0;i<Math.max(12,Math.ceil(L.length/4)*4);i++){const d=document.createElement('button');d.className='slot'+(i==escolhido?' sel':'');if(L[i]){d.append(icone(L[i].ic));const q=L[i].n.match(/ x(\d+)$/);if(q){const u=document.createElement('em');u.textContent='x'+q[1];d.append(u)}d.title=L[i].n;d.onmouseenter=()=>$('desc').textContent=L[i].n+': '+L[i].d;if(L[i].ic==combina)d.classList.add('comb');d.onclick=()=>{escolhido=i;aba=0;if(!combina)return desenhaInv();
+ const a=combina,b=L[i].ic;combina=null;const msg=combinaItens(a,b);
+ if(msg=='Arma recarregada!'||msg=='Já está cheia!')escolhido=itensInv().findIndex(x=>x.ic==(MUNICAO[a]?a:b));
+ desenhaInv(msg)}}el.querySelector('.grade').append(d)}
  if(it.ic)$('grande').append(icone(it.ic,96));if(temRev)$('mun').prepend(icone('bala',18));else $('mun').textContent='';
- [['USAR',()=>{if(it.usar){it.usar();if(estado=='inv')desenhaInv()}else desenhaInv('Não dá para usar isso agora.')}],['EXAMINAR',()=>{if(it.ic)examinar(it)}],['COMBINAR',()=>{if(kits>=2){kits-=2;med++;desenhaInv('Curativo pronto.')}else desenhaInv('Precisa de 2 bandagens.')}],['DESCARTAR',()=>{if(it.joga_fora){it.joga_fora();desenhaInv()}else desenhaInv('Melhor não jogar isso fora.')}],['FECHAR',inventario]].forEach(([n,fn],i)=>{const b=document.createElement('button');b.id='b'+i;b.textContent=n;b.onclick=fn;el.querySelector('.acoes').append(b)});
+ [['USAR',()=>{combina=null;if(it.usar){it.usar();if(estado=='inv')desenhaInv()}else desenhaInv('Não dá para usar isso agora.')}],['EXAMINAR',()=>{combina=null;if(it.ic)examinar(it)}],['COMBINAR',()=>{if(!it.ic)return;if(combina){combina=null;return desenhaInv('Combinação cancelada.')}
+ if(it.ic=='kit')return desenhaInv(combinaItens('kit','kit'));
+ combina=it.ic;desenhaInv('Combinar '+it.n+' com o quê? Escolha o outro item.')}],['DESCARTAR',()=>{combina=null;if(it.joga_fora){it.joga_fora();desenhaInv()}else desenhaInv('Melhor não jogar isso fora.')}],['FECHAR',inventario]].forEach(([n,fn],i)=>{const b=document.createElement('button');b.id='b'+i;b.textContent=n;b.onclick=fn;if(i==2&&combina)b.className='on';el.querySelector('.acoes').append(b)});
  ecg('ecgi');
 }
 // partículas
@@ -1014,7 +1042,7 @@ const anda4=(x,y)=>{const d=Math.hypot(x,y),k=d>55?55/d:1;x*=k;y*=k;joy.x=d<10?0
  const move=e=>{if(e.pointerId!==id)return;const q=el.getBoundingClientRect();anda4(e.clientX-q.left-q.width/2,e.clientY-q.top-q.height/2)};
  el.onpointerdown=e=>{e.preventDefault();id=e.pointerId;el.setPointerCapture(id);move(e)};el.onpointermove=move;
  el.onpointerup=el.onpointercancel=()=>{id=null;anda4(0,0)}}
-for(const[cls,n,down,up]of[['tiro','ATIRAR',()=>atira()],['mir','MIRAR',()=>mirando=sel>1,()=>mirando=false],['usa','E',()=>{teclas.KeyE=true;interage()},()=>teclas.KeyE=false],['troca','TROCAR ARMA',()=>trocaProx(1)],
+for(const[cls,n,down,up]of[['tiro','ATIRAR',()=>atira()],['mir','MIRAR',()=>mirando=sel>1,()=>mirando=false],['usa','E',()=>{teclas.KeyE=true;interage()},()=>teclas.KeyE=false],['troca','TROCAR ARMA',()=>trocaProx(1)],['rec','RECARREGAR',()=>recarrega()],
  ['p p0','MOCHILA',()=>inventario()],['p p1','MAPA',()=>abreMapa()],['p p2','LANTERNA',()=>lanterna=!lanterna],['p p3','AGACHAR',()=>teclas.KeyC=!teclas.KeyC],['p p4','CORRER',()=>teclas.ShiftLeft=!teclas.ShiftLeft]]){
  const b=document.createElement('button');b.className=cls;b.textContent=n;
  b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);b.classList.add('on');down()};
@@ -1028,6 +1056,7 @@ function extras(dt){
  ads+=((mirando&&sel>1?1:0)-ads)*Math.min(1,dt*10);cam.fov=70-18*ads;cam.updateProjectionMatrix();
  $('mira').className=ads>.5?'ads':'';
  $('touch').style.display=touch&&estado=='play'?'block':'none';
+ const br=$('bts').querySelector('.rec');if(br)br.disabled=!(sel>1&&temArma(sel));
  const d=dist(jog,TENDA);
  if(estado=='play'&&d<18&&(forro-=dt)<=0){forro=.22;const v=.09*(1-d/18)+.005,p=passoF++%16;
   if([0,3,4,7].includes(p%8))som(110,.12,'sine',v*2.5,55);
@@ -1283,7 +1312,7 @@ function loop(){
  const dt=Math.min(relogio.getDelta(),.05);
  if(estado=='play'){
   tempo+=dt;cd-=dt;inv-=dt;tiro-=dt;avisoT-=dt;
-  if(recarga>0){recarga-=dt;if(recarga<=0){recarga=0;if(recArma==2){const n=Math.min(capT()-tambor,balas);tambor+=n;balas-=n}else{const n=Math.min(4-pente,res);pente+=n;res-=n}som(700,.1)}}
+  if(recarga>0){recarga-=dt;if(recarga<=0){recarga=0;municia(recArma);som(700,.1)}}
   pilha=lanterna?Math.max(0,pilha-dt*(Q[1].ok?.08:.35)):Math.min(100,pilha+(Q[1].ok?dt*2.5:0));
   if(boss){const ox=jog.x-ARENA.x,oz=jog.z-ARENA.z,q=Math.hypot(ox,oz);if(q>ARENA.r){jog.x=ARENA.x+ox/q*ARENA.r;jog.z=ARENA.z+oz/q*ARENA.r}}else{bichos(dt);mocasIA(dt)}mon.visible=solto;
   const abaixado=teclas.KeyC||teclas.ControlLeft||teclas.ControlRight;
