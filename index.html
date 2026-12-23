@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>No mar. Salgado Mar.</title>
-<style>@import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+<style>@import url('https://fonts.googleapis.com/css2?family=VT323&family=Permanent+Marker&display=swap');
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:#000;overflow:hidden;font-family:"Courier New",monospace;color:#cfd8c8;text-shadow:2px 2px #000}
 #c,#o{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
@@ -95,6 +95,100 @@ html,body{position:fixed;inset:0;width:100vw;height:100dvh;overflow:hidden;margi
 #leg p{font-size:19px;line-height:1.35;margin-bottom:10px}
 #leg button{pointer-events:auto;font-size:16px;padding:6px 18px}
 .touch #hud{left:env(safe-area-inset-left);right:env(safe-area-inset-right)}
+/* ---------- layout mobile compacto (só no modo touch) ---------- */
+@media (max-height:550px),(pointer:coarse){
+.touch{--pw:clamp(46px,calc((100vw - 320px) / 6),62px)}
+.touch #hud .p{font-size:10px;line-height:1.2;padding:3px 5px;border-width:3px;text-shadow:1px 1px #000}
+.touch #hud .p small{font-size:9.5px}
+.touch #hud #info{left:4px;top:4px;width:136px;max-width:136px}
+.touch #hud #status{left:4px;top:108px;bottom:auto;width:104px;max-width:104px}
+.touch #hud #ecgCanvas{width:100%;height:18px}
+.touch .b{height:6px;margin-bottom:2px}
+.touch #hud #bussola{right:4px;top:4px;min-width:0;max-width:136px;gap:3px;padding:2px;justify-content:flex-end}
+.touch #hud #rosa{width:50px;height:50px;margin:0;flex:none;order:2}
+.touch #rosa i{font-size:11px;line-height:13px}
+.touch #rosa i:nth-of-type(1){left:19px!important;top:1px!important}
+.touch #rosa i:nth-of-type(2){left:19px!important;top:32px!important}
+.touch #rosa i:nth-of-type(3){left:35px!important;top:16px!important}
+.touch #rosa i:nth-of-type(4){left:3px!important;top:16px!important}
+.touch #rosa u{left:22px;top:22px}
+.touch #hud #guia{width:70px;font-size:9px;line-height:1.15;margin:0;order:1}
+.touch #hud #seta{display:block;line-height:0;font-size:0}
+.touch #seta svg{width:15px;height:17px}
+.touch #hud #armaP{right:4px;top:74px;bottom:auto;width:136px;max-width:136px}
+.touch .num{font-size:16px}
+
+/* atalhos do topo */
+.touch #bts .p{top:6px;width:var(--pw);height:28px;margin:0;left:calc(50% - (5 * var(--pw) + 50px) / 2);border-radius:14px;border-width:1px;font-size:9px;letter-spacing:-.3px;background:#120b0999;white-space:nowrap}
+.touch #bts .p1{margin-left:calc(var(--pw) + 4px)}
+.touch #bts .p2{margin-left:calc(2 * (var(--pw) + 4px))}
+.touch #bts .p3{margin-left:calc(3 * (var(--pw) + 4px))}
+.touch #bts .p4{margin-left:calc(4 * (var(--pw) + 4px))}
+.touch #bts .p.on{background:#a8782c}
+.touch #fs{top:6px;left:calc(50% + (5 * var(--pw) + 50px) / 2 - 30px);width:30px;height:28px;border-width:1px;border-radius:14px;font-size:15px;line-height:1;background:#120b0999}
+.touch #bts button{box-sizing:border-box;overflow:hidden;padding:1px;line-height:1.1;text-align:center;font-family:"Courier New",monospace}
+
+/* joystick */
+.touch #joy{left:calc(14px + env(safe-area-inset-left));bottom:calc(14px + env(safe-area-inset-bottom));width:104px;height:104px;opacity:.65}
+.touch #joy i{left:29px;top:29px;width:40px;height:40px}
+
+/* ações em arco */
+.touch #bts .tiro{right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));width:70px;height:70px;font-size:13px}
+.touch #bts .mir{right:calc(96px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));width:52px;height:52px;font-size:10px}
+.touch #bts .usa{right:calc(92px + env(safe-area-inset-right));bottom:calc(80px + env(safe-area-inset-bottom));width:52px;height:52px;font-size:22px}
+.touch #bts .troca{right:calc(27px + env(safe-area-inset-right));bottom:calc(96px + env(safe-area-inset-bottom));width:48px;height:48px;font-size:9px}
+
+/* mensagens fora do caminho */
+.touch #hud #boss{top:40px;width:34vw;font-size:10px}
+.touch #boss div{height:9px}
+.touch #boss small{font-size:10px}
+.touch #hud #dica{top:44%;font-size:12px;max-width:46vw}
+.touch #hud #fala{left:128px;right:156px;bottom:6px;font-size:11px;line-height:1.25;padding:6px 8px}
+}
+/* ---------- menu principal: VHS / analog horror ---------- */
+#menu{--rosa:#ff4da6;--ciano:#4df3ff;align-items:flex-end;text-align:right;gap:clamp(5px,1.8vh,14px);
+ padding:max(10px,env(safe-area-inset-top)) max(5vw,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) 16px;
+ background:linear-gradient(270deg,#04020aee 0,#04020aa8 28%,#04020a22 52%,#0000 65%)}
+#menu::before,#menu::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:3}
+#menu::before{background:repeating-linear-gradient(#0000 0 2px,#0000002e 2px 3px)}
+#menu::after{background:radial-gradient(ellipse 115% 105% at 45% 50%,#0000 52%,#000000d9 100%)}
+#menu>*{flex:none}
+#menu h1{font-family:VT323,"Courier New",monospace;font-weight:400;font-size:clamp(32px,min(7vw,12vh),84px);line-height:.88;letter-spacing:1px;white-space:nowrap;color:#fff0f8;
+ text-shadow:-2px 0 var(--rosa),2px 0 var(--ciano),0 0 10px #ff4da6aa,0 0 28px #ff4da666;animation:vhsGlitch 4.5s steps(1) infinite}
+#menu p{font-family:VT323,"Courier New",monospace;font-size:clamp(15px,min(2.4vw,4.6vh),25px);letter-spacing:2px;line-height:1;margin-bottom:clamp(2px,2vh,18px);color:#ff9ccd;text-shadow:0 0 6px var(--rosa),0 0 16px #ff4da699}
+@keyframes vhsGlitch{
+ 0%,100%{transform:none;text-shadow:-2px 0 var(--rosa),2px 0 var(--ciano),0 0 10px #ff4da6aa,0 0 28px #ff4da666}
+ 62%{transform:translateX(-2px) skewX(-3deg);text-shadow:-6px 0 var(--rosa),5px 1px var(--ciano),0 0 14px #ff4da6}
+ 64%{transform:translateX(2px);text-shadow:4px 0 var(--rosa),-4px 0 var(--ciano),0 0 8px #ff4da6}
+ 66%{transform:none;text-shadow:-2px 0 var(--rosa),2px 0 var(--ciano),0 0 10px #ff4da6aa,0 0 28px #ff4da666}
+ 91%{text-shadow:-4px -1px var(--ciano),4px 1px var(--rosa),0 0 18px #ff4da6}
+ 93%{text-shadow:-2px 0 var(--rosa),2px 0 var(--ciano),0 0 10px #ff4da6aa,0 0 28px #ff4da666}}
+
+/* cada botão é uma fita: corpo (button), etiqueta (::before), carretéis (::after) */
+#menu button{--x:0px;--r:0deg;--puxa:0px;position:relative;isolation:isolate;width:clamp(250px,32vw,330px);height:clamp(42px,12.5vh,60px);padding:0 42px;
+ font:400 clamp(14px,min(2vw,4.6vh),20px)/1 "Permanent Marker","Courier New",monospace;letter-spacing:1px;color:#25181c;text-shadow:0 0 1px #25181c66;
+ border:1px solid #4a434d;border-top-color:#77707b;border-radius:4px;
+ background:repeating-linear-gradient(90deg,#0000 0 5px,#ffffff08 5px 6px),linear-gradient(#2b272e,#141216 45%,#0b0a0d);
+ box-shadow:0 4px 0 #050406,0 8px 14px #000c,inset 0 1px #ffffff1f;
+ transform:translateX(calc(var(--x) + var(--puxa))) rotate(var(--r));transition:transform .16s ease-out,color .16s}
+#menu button::before{content:"";position:absolute;z-index:-1;inset:6px 36px;border-radius:2px;
+ background:linear-gradient(#0000 76%,#b3263f66 76% 82%,#0000 82%),radial-gradient(circle at 12% 30%,#8a6a3340,#0000 30%),radial-gradient(circle at 88% 80%,#6b4a2040,#0000 35%),#dcd2b4;
+ box-shadow:inset 0 0 8px #7a633877;transition:box-shadow .16s,background-color .16s}
+#menu button::after{content:"";position:absolute;inset:0;pointer-events:none;
+ --carretel:#0000 0 3px,#8d8792 3px 5px,#050406 5px 10px,#4a454f 10px 11px,#0000 11.5px;
+ background:radial-gradient(circle at 18px 50%,var(--carretel)),radial-gradient(circle at calc(100% - 18px) 50%,var(--carretel))}
+#menu #jogar{--x:-14px;--r:-1.6deg}
+#menu #cont{--x:6px;--r:1.1deg}
+#menu #bc{--x:-22px;--r:-.5deg}
+#menu #bg{--x:-4px;--r:1.7deg;font-size:clamp(12px,min(1.6vw,4vh),15px)}
+#menu button:focus-visible{outline:2px solid var(--ciano);outline-offset:3px}
+#menu button:active:not(:disabled),#menu button:focus-visible:not(:disabled){--puxa:-16px;color:#96005a}
+#menu button:active:not(:disabled)::before,#menu button:focus-visible:not(:disabled)::before{background-color:#ffe3f0;box-shadow:0 0 14px var(--rosa),inset 0 0 8px #ff4da699}
+@media(hover:hover){
+ #menu button:hover:not(:disabled){--puxa:-16px;color:#96005a}
+ #menu button:hover:not(:disabled)::before{background-color:#ffe3f0;box-shadow:0 0 14px var(--rosa),inset 0 0 8px #ff4da699}}
+#menu button:disabled{opacity:1;color:#4d464a;filter:brightness(.55) saturate(.4);cursor:default}
+@media(prefers-reduced-motion:reduce){#menu h1{animation:none}#menu button{transition:none}}
 </style>
 </head>
 <body>
